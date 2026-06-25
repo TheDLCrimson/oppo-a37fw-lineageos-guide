@@ -1,0 +1,18 @@
+# The large firmware/tool binaries are hosted on the GitHub Releases page,
+# not in git. GitHub blocks any file over 100 MB, and the stock ROM alone is
+# ~1.46 GB. Keeping them out keeps the repo small and pushable.
+#
+# Only two small, hard-to-find helpers are tracked: BLUnlocker and the
+# vibrate-only fix (see the table in README.md).
+
+# Whole folders that only hold Release downloads
+tools/
+00-drivers/
+03-twrp/
+04-lineageos/
+99-fallback/
+
+# Large files in the mixed folders (the small helpers in these folders stay tracked)
+01-stock-firmware/A37fEX_11_A.07_160614.zip
+01-stock-firmware/QPST_2.7.496.zip
+02-bootloader-unlock/HxDSetup.zip
