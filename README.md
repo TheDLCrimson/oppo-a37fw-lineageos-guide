@@ -5,12 +5,15 @@ This is my write-up of how I put **LineageOS 17.1 (Android 10)** on an **Oppo A3
 lightweight ROM brings it back to something actually responsive.
 
 I'm writing this down because the process was way messier than any single guide online let on. I hit a lot of
-dead-ends, and I want to save you the hours I lost. Everything I downloaded is committed here, sorted into the
-phase folders below, so you can follow along with the exact files I used. Work top to bottom and you should be
-fine.
+dead-ends, and I want to save you the hours I lost. To make it painless, I bundled every tool and file I used,
+already sorted into the phase folders, into a single download (see **[Getting the files](#getting-the-files)**).
+Grab that, unzip it, and follow top to bottom.
 
 This worked for me. It is not official, and you are flashing low-level partitions on a cheap old phone, so go
 in knowing things can break. With that said, let's go.
+
+> **None of this software is mine.** It's mirrored for convenience only. See
+> **[Credits, ownership & takedown](#credits-ownership--takedown)** at the bottom.
 
 ---
 
@@ -99,26 +102,30 @@ Every `adb`, `fastboot`, and `emmcdl` command below uses `./`. Run them from ins
 
 ## Getting the files
 
-I used the exact versions below. The big ones (the 1.46 GB stock ROM and the LineageOS zip) are too large for
-a normal git repo, so they live on the **[Releases page](../../releases)** instead. Grab everything from there,
-and drop each file into the matching folder so the paths in this guide line up.
+Everything is in one bundle, `UNZIPME.zip`. Download it, extract it, and you'll get all the phase folders
+below already sorted, the exact versions I used. No hunting across dead XDA links and slow firmware mirrors.
 
-The two small, hard-to-find helpers (BLUnlocker and the vibrate-only fix) are committed straight into the repo
-so they don't get lost.
+> ### ⬇ **[Download UNZIPME.zip](https://github.com/TheDLCrimson/oppo-a37fw-lineageos-guide/releases/latest/download/UNZIPME.zip)**  (~2 GB)
+>
+> Unzip it somewhere with a short path and no spaces (e.g. `C:\A37`). You'll end up with the folders in the
+> table below. (None of these files are mine, see [Credits, ownership & takedown](#credits-ownership--takedown).)
 
-| File | Where to get it | When you use it |
+| Folder in the bundle | File | When you use it |
 |---|---|---|
-| `platform-tools-latest-windows.zip` | [Releases](../../releases) → `tools/` | adb & fastboot. Extract once, used throughout. |
-| `Qualcomm-HS-USB-QDLoader-9008-Driver.zip` | [Releases](../../releases) → `00-drivers/` | Phase 0, the EDL driver |
-| `A37fEX_11_A.07_160614.zip` | [Releases](../../releases) → `01-stock-firmware/` | Phase 1, the stock ROM (firehose `.mbn` + XMLs inside) |
-| `vibrateonly fix.zip` | ✅ in repo: [`01-stock-firmware/`](01-stock-firmware/) | Phase 1, the vibrate-only fix |
-| `QPST_2.7.496.zip` | [Releases](../../releases) → `01-stock-firmware/` | Phase 1, **use the QFIL bundled inside this one** |
-| `BLUnlocker-master.zip` | ✅ in repo: [`02-bootloader-unlock/`](02-bootloader-unlock/) | Phase 2: `emmcdl.exe`, `dump_devinfo.bat`, `unlock.bat` |
-| `HxDSetup.zip` | [Releases](../../releases) → `02-bootloader-unlock/` | Phase 2, the HxD hex editor |
-| `twrp-3.7.0_9-0-A37f.img` | [Releases](../../releases) → `03-twrp/` | Phase 3, the custom recovery |
-| `lineage-17.1-20220319-UNOFFICIAL-A37.zip` | [Releases](../../releases) → `04-lineageos/` | Phase 4, the ROM itself |
-| `kingroot...apk` | [Releases](../../releases) → `99-fallback/` | Appendix A, the root-based TWRP fallback |
-| `Qualcomm_Flash_Image_Loader_v2.0.3.5.zip` | [Releases](../../releases) → `99-fallback/` | ⛔ **Don't use this.** The standalone QFIL that truncates `QSaharaServer.exe` and wasted an hour of my life. There only so you recognize it. |
+| `tools/` | `platform-tools-latest-windows.zip` | adb & fastboot. Extract once, used throughout. |
+| `00-drivers/` | `Qualcomm-HS-USB-QDLoader-9008-Driver.zip` | Phase 0, the EDL driver |
+| `01-stock-firmware/` | `A37fEX_11_A.07_160614.zip` | Phase 1, the stock ROM (firehose `.mbn` + XMLs inside) |
+| `01-stock-firmware/` | `vibrateonly fix.zip` | Phase 1, the vibrate-only fix |
+| `01-stock-firmware/` | `QPST_2.7.496.zip` | Phase 1, **use the QFIL bundled inside this one** |
+| `02-bootloader-unlock/` | `BLUnlocker-master.zip` | Phase 2: `emmcdl.exe`, `dump_devinfo.bat`, `unlock.bat` |
+| `02-bootloader-unlock/` | `HxDSetup.zip` | Phase 2, the HxD hex editor |
+| `03-twrp/` | `twrp-3.7.0_9-0-A37f.img` | Phase 3, the custom recovery |
+| `04-lineageos/` | `lineage-17.1-20220319-UNOFFICIAL-A37.zip` | Phase 4, the ROM itself |
+| `99-fallback/` | `kingroot...apk` | Appendix A, the root-based TWRP fallback |
+| `99-fallback/` | `Qualcomm_Flash_Image_Loader_v2.0.3.5.zip` | ⛔ **Don't use this.** The standalone QFIL that truncates `QSaharaServer.exe` and wasted an hour of my life. There only so you recognize it. |
+
+> Prefer to source the files yourself instead of trusting a random bundle? Totally fair. Every file's original
+> home is listed under [Credits, ownership & takedown](#credits-ownership--takedown).
 
 > **One tip that fixed a lot of failures: use short paths with no spaces.** QFIL and emmcdl choke on long or
 > spaced paths. Before flashing, I copied the working set to `C:\A37ROM` (the stock ROM + firehose + XMLs) and
@@ -311,6 +318,36 @@ I stitched this from a few places plus a lot of trial and error. Credit where it
   The community thread for the TWRP + custom-ROM side of things.
 - **YouTube, the BLUnlocker walkthrough:** https://www.youtube.com/watch?v=-J5TRcar9js
   The bootloader-unlock video the BLUnlocker README itself points to for the exact `devinfo.img` hex edit.
+
+---
+
+## Credits, ownership & takedown
+
+**I did not create, and I claim no ownership of, any of the software in `UNZIPME.zip`.** I'm just a phone owner
+who mirrored the exact files that worked for me, because the original download links are so often slow,
+region-locked, or already dead. This bundle is **non-commercial**, shared **as-is with no warranty**, purely to
+help people repair and reuse hardware they already own. All rights, copyrights, and trademarks belong to the
+respective owners below. Please support and download from the official sources when you can.
+
+| File / tool | Belongs to | Official / original source |
+|---|---|---|
+| `platform-tools` (adb, fastboot) | Google LLC | https://developer.android.com/tools/releases/platform-tools |
+| Qualcomm HS-USB QDLoader 9008 driver | Qualcomm Technologies, Inc. | Qualcomm (vendor driver) |
+| QPST 2.7.496 / QFIL / firehose `.mbn` | Qualcomm Technologies, Inc. | Qualcomm flashing tools |
+| `A37fEX_11_A.07_160614` stock firmware (ColorOS) | OPPO (Guangdong OPPO Mobile Telecommunications) | Official OPPO firmware |
+| `vibrateonly fix` | OPPO A37 community / [diamant3](https://github.com/diamant3/oppo-a37fw-rootguide) | Forum/community fix |
+| BLUnlocker (devinfo unlock tool) | Original authors (Naveen Singh / Tony); see also [shinandri/A37-BLUnlocker](https://github.com/shinandri/A37-BLUnlocker) (GPL-3.0) | Linked in the README inside the zip |
+| HxD hex editor | Maël Hörz | https://mh-nexus.de/en/hxd/ |
+| `twrp-3.7.0_9-0-A37f.img` | TeamWin (TWRP) and the device porter | https://twrp.me |
+| `lineage-17.1-...-UNOFFICIAL-A37` | The LineageOS Project and the unofficial build maintainer | https://lineageos.org |
+| KingRoot APK | KingRoot | https://kingroot.net |
+
+OPPO, ColorOS, Qualcomm, QFIL, LineageOS, TWRP, KingRoot, Android, and all other names are trademarks of their
+respective owners. They're used here **only to describe what the files are** (nominative use). This is an
+independent, unofficial guide and is **not affiliated with, sponsored by, or endorsed by** any of them.
+
+**Rights holders:** if you own any of the above and want it removed, please **open an issue on this repository**
+and I'll take it down promptly, no argument. Nothing here is meant to infringe anyone's rights.
 
 ---
 
